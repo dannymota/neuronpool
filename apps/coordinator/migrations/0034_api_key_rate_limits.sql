@@ -1,0 +1,10 @@
+ALTER TABLE api_keys ADD COLUMN rpm_t48 INTEGER;
+ALTER TABLE api_keys ADD COLUMN tpm_t48 INTEGER;
+UPDATE api_keys SET rpm_t48 = rpm, tpm_t48 = tpm;
+ALTER TABLE api_keys DROP COLUMN rpm;
+ALTER TABLE api_keys DROP COLUMN tpm;
+ALTER TABLE api_keys ADD COLUMN rpm INTEGER DEFAULT 600;
+ALTER TABLE api_keys ADD COLUMN tpm INTEGER DEFAULT 0;
+UPDATE api_keys SET rpm = rpm_t48, tpm = tpm_t48;
+ALTER TABLE api_keys DROP COLUMN rpm_t48;
+ALTER TABLE api_keys DROP COLUMN tpm_t48;

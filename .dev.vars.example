@@ -1,0 +1,9 @@
+# Settings for running NeuronPool on your computer. npm run setup copies this file to .dev.vars.
+APP_URL=http://127.0.0.1:8787
+
+# Add Stripe test keys to try credits, plans and cash-outs.
+STRIPE_SECRET_KEY=
+STRIPE_WEBHOOK_SECRET=
+
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=

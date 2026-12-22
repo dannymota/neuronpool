@@ -1,0 +1,383 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build (e.g. 0.2.0); defaults to the tag."
+        required: false
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  sbom:
+    name: cyclonedx sbom
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate CycloneDX SBOM per package
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/sbom
+          gen() {
+            local dest="$1"; shift
+            npx --yes @cyclonedx/cyclonedx-npm@latest \
+              --output-format JSON \
+              --output-file "$dest" \
+              --ignore-npm-errors \
+              "$@"
+            test -s "$dest"
+          }
+          gen dist/sbom/sbom.cdx.json --no-workspaces package.json
+          gen dist/sbom/sbom-shared.cdx.json --workspace @neuronpool/shared
+          gen dist/sbom/sbom-host-agent.cdx.json --workspace @neuronpool/host-agent
+          gen dist/sbom/sbom-conformance.cdx.json --workspace @neuronpool/conformance
+          ls -l dist/sbom
+      - name: Upload SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: dist/sbom/*.cdx.json
+          if-no-files-found: error
+      - name: Attach SBOMs to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/sbom/sbom.cdx.json
+            dist/sbom/sbom-shared.cdx.json
+            dist/sbom/sbom-host-agent.cdx.json
+            dist/sbom/sbom-conformance.cdx.json
+            LICENSE
+            THIRD_PARTY_NOTICES.md
+          fail_on_unmatched_files: true
+          append_body: true
+          body: |
+            CycloneDX SBOMs (`sbom.cdx.json` and per-workspace copies) and SLSA
+            provenance (`.intoto.jsonl` next to each binary) are attached by
+            `.github/workflows/release.yml`. Verify with:
+
+            ```
+            slsa-verifier verify-artifact ./neuronpool-<target> \
+              --provenance-path ./neuronpool-<target>.intoto.jsonl \
+              --source-uri github.com/${{ github.repository }} \
+              --source-tag ${{ github.ref_name }}
+            ```
+
+  build:
+    name: build ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: ubuntu-latest
+            asset: neuronpool-linux-x64
+          - target: linux-arm64
+            os: ubuntu-latest
+            asset: neuronpool-linux-arm64
+          - target: darwin-arm64
+            os: macos-latest
+            asset: neuronpool-darwin-arm64
+          - target: windows-x64
+            os: windows-latest
+            asset: neuronpool-windows-x64.exe
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Build single-file binary
+        run: node packages/host-agent/build.mjs ${{ matrix.target }}
+      - name: Codesign + notarize (macOS)
+        if: matrix.target == 'darwin-arm64'
+        env:
+          APPLE_CODESIGN_IDENTITY: ${{ secrets.APPLE_CODESIGN_IDENTITY }}
+          APPLE_P12_BASE64: ${{ secrets.APPLE_P12_BASE64 }}
+          APPLE_P12_PASSWORD: ${{ secrets.APPLE_P12_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          set +e
+          npm run codesign --workspace @neuronpool/host-agent
+          cs=$?
+          set -e
+          if [ "$cs" -eq 2 ]; then
+            echo "APPLE_CODESIGN_IDENTITY is not set, so this Mac build is unsigned."
+            exit 0
+          fi
+          if [ "$cs" -ne 0 ]; then
+            exit "$cs"
+          fi
+          set +e
+          npm run notarize --workspace @neuronpool/host-agent
+          nz=$?
+          set -e
+          if [ "$nz" -eq 2 ]; then
+            echo "notarize failed: binary is codesigned but notary credentials are unset. Set APPLE_ID+APPLE_TEAM_ID+APPLE_APP_SPECIFIC_PASSWORD or APPLE_API_KEY+APPLE_API_KEY_ID+APPLE_API_ISSUER. Do not publish a signed unstapled darwin build." >&2
+            exit 1
+          fi
+          exit "$nz"
+      - name: Smoke test --version
+        if: matrix.target == 'linux-x64'
+        run: ./dist/release/neuronpool-linux-x64 --version
+      - name: Resolve asset path
+        id: asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          path="dist/release/${{ matrix.asset }}"
+          if [ ! -f "$path" ]; then
+            echo "missing $path" >&2
+            ls -la dist/release || true
+            exit 1
+          fi
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ steps.asset.outputs.path }}
+      - name: Install slsa-verifier
+        uses: slsa-framework/slsa-verifier/actions/installer@v2.7.1
+      - name: Export DSSE provenance + slsa-verifier verify-artifact
+        shell: bash
+        env:
+          BUNDLE: ${{ steps.attest.outputs.bundle-path }}
+          ARTIFACT: ${{ steps.asset.outputs.path }}
+          ASSET: ${{ matrix.asset }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          PYTHON=python3
+          command -v python3 >/dev/null 2>&1 || PYTHON=python
+          "$PYTHON" - <<'PY'
+          import json, os, pathlib
+          bundle = pathlib.Path(os.environ["BUNDLE"])
+          data = json.loads(bundle.read_text())
+          env = data.get("dsseEnvelope") or data.get("dsse_envelope") or data
+          out = pathlib.Path("dist/release") / (os.environ["ASSET"] + ".intoto.jsonl")
+          out.write_text(json.dumps(env) + "\n")
+          print(f"wrote {out} ({out.stat().st_size} bytes)")
+          PY
+
+          SOURCE_URI="github.com/${GITHUB_REPOSITORY}"
+          verify_args=(
+            verify-artifact "${ARTIFACT}"
+            --provenance-path "dist/release/${ASSET}.intoto.jsonl"
+            --source-uri "${SOURCE_URI}"
+          )
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            verify_args+=(--source-tag "${GITHUB_REF_NAME}")
+          fi
+          slsa-verifier "${verify_args[@]}"
+
+          gh attestation verify "${ARTIFACT}" \
+            --repo "${GITHUB_REPOSITORY}" \
+            --predicate-type https://slsa.dev/provenance/v1
+      - name: Upload build + provenance
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuronpool-${{ matrix.target }}-slsa
+          path: |
+            dist/release/${{ matrix.asset }}
+            dist/release/${{ matrix.asset }}.intoto.jsonl
+          if-no-files-found: error
+      - name: Upload darwin shim
+        if: matrix.target == 'darwin-arm64'
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuronpool-darwin-arm64-shim
+          path: dist/release/neuronpool-darwin-arm64-shim
+          if-no-files-found: warn
+      - name: Attach binary provenance to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/${{ matrix.asset }}.intoto.jsonl
+          fail_on_unmatched_files: true
+          append_body: false
+      - name: Attach darwin shim to the GitHub Release
+        if: matrix.target == 'darwin-arm64' && startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/neuronpool-darwin-arm64-shim
+          fail_on_unmatched_files: false
+          append_body: false
+
+  sign-and-bless:
+    name: sign + bless
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: neuronpool-*-slsa
+          path: dist/release
+          merge-multiple: true
+      - name: Set the provenance files aside
+        run: rm dist/release/*.intoto.jsonl
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v3
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            echo "version=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Sign assets keyless, build + sign manifest, bless coordinator
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          COORDINATOR_URL: ${{ vars.COORDINATOR_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          scripts/release/bless-release.sh \
+            --version "${{ steps.version.outputs.version }}" \
+            --dir dist/release \
+            ${COORDINATOR_URL:+--coordinator "$COORDINATOR_URL"}
+      - name: Attach binaries, signatures and manifest to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/release/neuronpool-*
+            dist/release/manifest.json
+          fail_on_unmatched_files: true
+      - name: Attach manifest.sig when the offline key signed it
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/release/manifest.sig
+          fail_on_unmatched_files: false
+      - name: Upload signatures + manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuronpool-signatures
+          path: |
+            dist/release/*.sig
+            dist/release/*.pem
+            dist/release/manifest.json
+            dist/release/manifest.sig
+          if-no-files-found: warn
+
+  packaging:
+    name: brew formula + winget manifests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download signed binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: neuronpool-*-slsa
+          path: dist/release
+          merge-multiple: true
+      - name: Render Homebrew formula and winget manifests
+        id: pack
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${INPUT_VERSION:-}"
+            VERSION="${VERSION#v}"
+          fi
+          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "need a v* tag or workflow_dispatch version (e.g. 0.2.0), got ${VERSION:-<empty>}" >&2
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+          require_file() {
+            local f="$1"
+            if [[ ! -f "$f" ]]; then
+              echo "missing $f" >&2
+              ls -la dist/release || true
+              exit 1
+            fi
+          }
+          require_file dist/release/neuronpool-darwin-arm64
+          require_file dist/release/neuronpool-linux-x64
+          require_file dist/release/neuronpool-linux-arm64
+          require_file dist/release/neuronpool-windows-x64.exe
+
+          sha() { sha256sum "$1" | awk '{print $1}'; }
+
+          mkdir -p dist/packaging/Formula dist/packaging/winget
+          npx tsx scripts/release/render-brew-formula.ts \
+            --version "${VERSION}" \
+            --darwin-arm64-sha256 "$(sha dist/release/neuronpool-darwin-arm64)" \
+            --linux-x64-sha256 "$(sha dist/release/neuronpool-linux-x64)" \
+            --linux-arm64-sha256 "$(sha dist/release/neuronpool-linux-arm64)" \
+            --out dist/packaging/Formula/neuronpool.rb
+          npx tsx scripts/release/render-winget-manifest.ts \
+            --version "${VERSION}" \
+            --windows-x64-sha256 "$(sha dist/release/neuronpool-windows-x64.exe)" \
+            --out-dir dist/packaging/winget
+          ls -lR dist/packaging
+      - name: Upload Homebrew formula
+        uses: actions/upload-artifact@v4
+        with:
+          name: brew-formula
+          path: dist/packaging/Formula/neuronpool.rb
+          if-no-files-found: error
+      - name: Upload winget manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: winget-manifest
+          path: dist/packaging/winget/
+          if-no-files-found: error
+      - name: Attach packaging artifacts to the GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/packaging/Formula/neuronpool.rb
+            dist/packaging/winget/manifests/d/DannyMota/NeuronPool/**/*.yaml
+          fail_on_unmatched_files: true
+          append_body: true
+          body: |
+            Homebrew formula (`Formula/neuronpool.rb`) and winget manifests
+            (`DannyMota.NeuronPool`) are attached.

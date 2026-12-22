@@ -1,0 +1,24 @@
+{
+  "format": "neuronpool-apple-attest-v1",
+  "nonce": "challenge-hw-1",
+  "pubkey": "np-fixture-se-p256-pubkey",
+  "device_id": "fixture-udid",
+  "expires_at": 2000000000000,
+  "chain": [
+    {
+      "subject": "NeuronPool SE Leaf",
+      "issuer": "Apple Enterprise Attestation CA",
+      "spki": "np-fixture-se-p256-pubkey"
+    },
+    {
+      "subject": "Apple Enterprise Attestation CA",
+      "issuer": "Apple Enterprise Attestation Root",
+      "spki": "np-fixture-apple-enterprise-ca"
+    },
+    {
+      "subject": "Apple Enterprise Attestation Root",
+      "issuer": "Apple Enterprise Attestation Root",
+      "spki": "np-fixture-apple-enterprise-attestation-root-v1"
+    }
+  ]
+}

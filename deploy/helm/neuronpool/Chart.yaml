@@ -1,0 +1,17 @@
+apiVersion: v2
+name: neuronpool
+description: Run AI on computers you and your friends already own.
+type: application
+version: 0.2.0
+appVersion: "0.1.0"
+keywords:
+  - ai
+  - self-hosted
+  - neuronpool
+home: https://github.com/dannymota/neuronpool
+sources:
+  - https://github.com/dannymota/neuronpool
+maintainers:
+  - name: Danny Mota
+annotations:
+  artifacthub.io/license: MIT

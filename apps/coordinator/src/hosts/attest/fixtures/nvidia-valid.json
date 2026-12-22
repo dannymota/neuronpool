@@ -1,0 +1,6 @@
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6Im5yYXMtZml4dHVyZSJ9.eyJpc3MiOiJodHRwczovL25yYXMuYXR0ZXN0YXRpb24ubnZpZGlhLmNvbSIsInN1YiI6ImdwdS1oMTAwLWZpeHR1cmUiLCJpYXQiOjE3MDAwMDAwMDAsIm5iZiI6MTcwMDAwMDAwMCwiZXhwIjoyMDAwMDAwMDAwLCJ4LW52aWRpYS1ncHUtYXR0ZXN0YXRpb24iOnsibWVhc3JlcyI6InN1Y2Nlc3MiLCJ4LW52aWRpYS1ncHUtY2MtbW9kZSI6dHJ1ZSwieC1udmlkaWEtZ3B1LXR5cGUiOiJIMTAwIn19.-yrCsfaSOooQ5V9T5GrOd7ODCvKWZtI8P5GEO2JknNM",
+  "gpu_type": "H100",
+  "cc_mode": true,
+  "note": "Recorded NRAS HS256 fixture. iss=https://nras.attestation.nvidia.com exp=2000000000"
+}

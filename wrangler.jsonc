@@ -1,0 +1,225 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "neuronpool",
+  "main": "apps/coordinator/src/index.ts",
+  "dev": {
+    "ip": "127.0.0.1",
+    "port": 8787
+  },
+  "compatibility_date": "2026-08-24",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "enable_request_signal"
+  ],
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.md"
+      ],
+      "fallthrough": true
+    },
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.sh",
+        "**/*.ps1"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "build": {
+    "command": "npm run build -w @neuronpool/web",
+    "watch_dir": [
+      "apps/web/src",
+      "apps/coordinator/src"
+    ]
+  },
+  "assets": {
+    "directory": "apps/web/dist"
+  },
+  "account_id": "REPLACE_WITH_CLOUDFLARE_ACCOUNT_ID",
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "neuronpool.org",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.neuronpool.org",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "redact_query_string": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "AE",
+      "dataset": "jobs"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "send_email": [
+    {
+      "name": "EMAIL"
+    }
+  ],
+  "vars": {
+    "APP_NAME": "NeuronPool",
+    "APP_URL": "https://neuronpool.org",
+    "STRIPE_MODE": "test",
+    "PAYOUT_FEE_BPS": "1500",
+    "AIR_GAPPED": "0"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "neuronpool-db",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "./apps/coordinator/migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "STATS_KV",
+      "id": "REPLACE_WITH_STATS_KV_ID"
+    },
+    {
+      "binding": "CANARY_KV",
+      "id": "REPLACE_WITH_CANARY_KV_ID"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "LOGPROBS",
+      "bucket_name": "neuronpool-logprobs"
+    },
+    {
+      "binding": "FILES",
+      "bucket_name": "neuronpool-files"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "JOB_BRIDGE",
+        "class_name": "JobBridge"
+      },
+      {
+        "name": "ACCOUNT_LOCK",
+        "class_name": "AccountLock"
+      },
+      {
+        "name": "TRAINING_ROOM",
+        "class_name": "TrainingRoom"
+      },
+      {
+        "name": "COMPUTER_LINK",
+        "class_name": "ComputerLink"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "JobBridge"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "AccountLock"
+      ]
+    },
+    {
+      "tag": "v3",
+      "new_sqlite_classes": [
+        "TrainingRoom"
+      ]
+    },
+    {
+      "tag": "v4",
+      "new_sqlite_classes": [
+        "ComputerLink"
+      ]
+    }
+  ],
+  "unsafe": {
+    "bindings": [
+      {
+        "name": "RL_SIGNUP",
+        "type": "ratelimit",
+        "namespace_id": "1001",
+        "simple": {
+          "limit": 5,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_CHECKOUT",
+        "type": "ratelimit",
+        "namespace_id": "1002",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_API",
+        "type": "ratelimit",
+        "namespace_id": "1003",
+        "simple": {
+          "limit": 600,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_LEASE",
+        "type": "ratelimit",
+        "namespace_id": "1004",
+        "simple": {
+          "limit": 1200,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_JOIN",
+        "type": "ratelimit",
+        "namespace_id": "1005",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_LOGIN",
+        "type": "ratelimit",
+        "namespace_id": "1006",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      {
+        "name": "RL_DEVICE",
+        "type": "ratelimit",
+        "namespace_id": "1007",
+        "simple": {
+          "limit": 120,
+          "period": 60
+        }
+      }
+    ]
+  }
+}

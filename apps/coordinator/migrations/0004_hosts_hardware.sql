@@ -1,0 +1,2 @@
+ALTER TABLE hosts ADD COLUMN hardware_json TEXT;
+ALTER TABLE hosts ADD COLUMN arch TEXT;

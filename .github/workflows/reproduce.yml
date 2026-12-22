@@ -1,0 +1,90 @@
+name: reproduce
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to reproduce (e.g. v0.3.0)."
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    name: reproduce ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            os: ubuntu-latest
+          - target: linux-arm64
+            os: ubuntu-latest
+          - target: darwin-arm64
+            os: macos-latest
+          - target: windows-x64
+            os: windows-latest
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Resolve tag
+        id: tag
+        shell: bash
+        run: echo "tag=${{ github.event.inputs.tag || github.ref_name }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - name: Rebuild ${{ matrix.target }} from source
+        run: node packages/host-agent/build.mjs ${{ matrix.target }}
+      - name: Compare rebuilt sha256 to the published release asset
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          case "$TARGET" in
+            windows-x64) asset="neuronpool-${TARGET}.exe" ;;
+            *) asset="neuronpool-${TARGET}" ;;
+          esac
+          rebuilt="dist/release/${asset}"
+
+          sha256_of() {
+            if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | awk '{print $1}';
+            else shasum -a 256 "$1" | awk '{print $1}'; fi
+          }
+          rebuilt_sha="$(sha256_of "$rebuilt")"
+          echo "rebuilt  $asset sha256=$rebuilt_sha"
+
+          mkdir -p published
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir published --clobber
+          published_sha="$(sha256_of "published/${asset}")"
+          echo "published $asset sha256=$published_sha"
+
+          {
+            echo "### Reproducible build: $asset"
+            echo ""
+            echo "| source | sha256 |"
+            echo "| --- | --- |"
+            echo "| rebuilt (from $TAG) | \`$rebuilt_sha\` |"
+            echo "| published release   | \`$published_sha\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$rebuilt_sha" != "$published_sha" ]; then
+            echo "::error::reproducible-build MISMATCH for $asset — do NOT bless this build" >&2
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "**MISMATCH — do not bless this build.**" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "reproducible: $asset matches the published release"

@@ -1,0 +1,12 @@
+{
+  "name": "@neuronpool/tray",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A local page that shows what this computer is sharing",
+  "scripts": {
+    "start": "node dev.mjs",
+    "dev": "node dev.mjs"
+  }
+}

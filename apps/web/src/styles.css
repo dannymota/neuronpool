@@ -1,0 +1,455 @@
+@layer ui-sdk;
+@import "tailwindcss" source("./");
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant tight (@media (width < 17rem));
+
+:root {
+  color-scheme: light dark;
+
+  --paper: light-dark(#f6f5f1, #0d0d0e);
+  --mist: light-dark(#eae8e2, #19191b);
+  --ink: light-dark(#121213, #f4f2ed);
+  --soft: light-dark(#5a5852, #aaa79f);
+  --amber: light-dark(#f5a300, #ffb52e);
+  --on-amber: #171204;
+  --signal: light-dark(#8a5600, #ffb52e);
+  --tint: light-dark(#fbe7bd, #3a2a08);
+  --danger: light-dark(#b3200a, #ff9c78);
+  --rack: light-dark(#161618, #1c1c1f);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--mist);
+  --card-foreground: var(--ink);
+  --popover: light-dark(#ffffff, #212123);
+  --popover-foreground: var(--ink);
+  --primary: var(--amber);
+  --primary-foreground: var(--on-amber);
+  --secondary: light-dark(#dedcd5, #262628);
+  --secondary-foreground: var(--ink);
+  --muted: var(--mist);
+  --muted-foreground: var(--soft);
+  --accent: var(--tint);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --border: transparent;
+  --input: light-dark(#e2e0d9, #262628);
+  --ring: var(--ink);
+  --sidebar: var(--mist);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--amber);
+  --sidebar-primary-foreground: var(--on-amber);
+  --sidebar-accent: light-dark(#ffffff, #2a2a2d);
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: transparent;
+  --sidebar-ring: var(--ink);
+  --radius: 0.625rem;
+}
+
+@theme inline {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --font-mono: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
+
+  --text-xs: 1rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.5;
+  --text-base: 1rem;
+  --text-base--line-height: 1.55;
+  --text-lead: clamp(1.1875rem, 1.1rem + 0.45vw, 1.5rem);
+  --text-lead--line-height: 1.4;
+  --text-lead--letter-spacing: -0.012em;
+  --text-lg: var(--text-lead);
+  --text-xl: var(--text-lead);
+  --text-title: clamp(1.75rem, 1.35rem + 1.5vw, 2.625rem);
+  --text-title--line-height: 1.1;
+  --text-title--letter-spacing: -0.028em;
+  --text-2xl: var(--text-title);
+  --text-display: clamp(2.25rem, 1.2rem + 4.2vw, 4rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.035em;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 28px;
+  --radius-4xl: 8px;
+
+  --shadow-window: 0 2px 6px rgb(0 0 0 / 0.14), 0 24px 60px -12px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.08), 0 14px 32px -14px rgb(0 0 0 / 0.34);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-signal: var(--signal);
+  --color-rack: var(--rack);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: var(--font-sans);
+    scrollbar-color: var(--soft) transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground text-base;
+    accent-color: var(--amber);
+    caret-color: var(--signal);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: break-word;
+  }
+  ::selection {
+    background: var(--amber);
+    color: var(--on-amber);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  :is(button, input, select, textarea, [role="combobox"], [role="switch"], [role="checkbox"], [role="radio"]) {
+    border: 1px solid ButtonText !important;
+  }
+  :focus-visible {
+    outline: 3px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(76.25rem, 100% - 2rem);
+    margin-inline: auto;
+  }
+  @media (width >= 48rem) {
+    .wrap {
+      width: min(76.25rem, 100% - 5rem);
+    }
+  }
+  .link {
+    color: var(--signal);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@layer components {
+  .prose {
+    max-width: 60ch;
+    overflow-wrap: anywhere;
+  }
+  .prose > * + * {
+    margin-top: 1rem;
+  }
+  .prose :is(h2, h3, h4) {
+    font-weight: 700;
+    scroll-margin-top: 6rem;
+  }
+  .prose > h2 {
+    font-size: var(--text-lead);
+    line-height: var(--text-lead--line-height);
+    letter-spacing: var(--text-lead--letter-spacing);
+  }
+  .prose > h2:not(:first-child) {
+    margin-top: 3rem;
+  }
+  .prose > h3 {
+    margin-top: 2rem;
+  }
+  .prose a {
+    color: var(--signal);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .prose a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .prose ul {
+    list-style: disc;
+    padding-left: 1.4rem;
+  }
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.6rem;
+  }
+  .prose li + li {
+    margin-top: 0.5rem;
+  }
+  .prose code {
+    font-weight: 700;
+  }
+  .prose pre {
+    overflow-x: auto;
+    border-radius: var(--radius-2xl);
+    background: var(--mist);
+    padding: 1.25rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .prose pre code {
+    font-weight: 400;
+  }
+  .prose blockquote {
+    border-radius: var(--radius-2xl);
+    background: var(--mist);
+    padding: 1.25rem;
+  }
+  .prose .stack {
+    max-width: none;
+  }
+  .prose table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.25rem;
+    text-align: left;
+    overflow-wrap: break-word;
+  }
+  .prose :is(th, td) {
+    padding: 0.75rem 1rem;
+    vertical-align: top;
+  }
+  .prose td {
+    background: var(--mist);
+  }
+  .prose td:first-child {
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+  .prose td:last-child {
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+}
+
+.stack,
+.stack-wide {
+  container-type: inline-size;
+}
+
+@utility stacked {
+  & :is(table, tbody, tr, td) {
+    display: block;
+    width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+  & thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & tbody tr {
+    border-radius: var(--radius-2xl);
+    background: var(--mist);
+    padding: 1rem 1.25rem;
+  }
+  & tbody tr + tr {
+    margin-top: 0.5rem;
+  }
+  & td,
+  & td:first-child,
+  & td:last-child {
+    border-radius: 0;
+    background: none;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  & td:first-child {
+    font-weight: 700;
+  }
+  & td + td {
+    margin-top: 0.5rem;
+  }
+  & td[data-label] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+  }
+  & td:nth-child(2):last-child {
+    display: block;
+    margin-top: 0.125rem;
+  }
+  & td:nth-child(2):last-child::before {
+    display: none;
+  }
+  & td[data-label]::before {
+    content: attr(data-label);
+    color: var(--soft);
+    font-weight: 400;
+  }
+  & tbody tr {
+    position: relative;
+  }
+  & :is(tr, td) {
+    min-width: 0;
+  }
+  & tbody tr:has(td[data-menu]) > td:first-child {
+    padding-right: 2.5rem;
+  }
+  & td[data-menu] {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.5rem;
+    width: auto;
+    margin: 0;
+  }
+  & td[data-label]:not(:nth-child(2):last-child) > span {
+    margin-left: auto;
+    text-align: right;
+  }
+  [data-slot="block"] & tbody tr {
+    background: var(--paper);
+  }
+}
+
+@container (width < 36rem) {
+  .stack {
+    @apply stacked;
+  }
+}
+
+@container (width < 52rem) {
+  .stack-wide {
+    @apply stacked;
+  }
+}
+
+@layer components {
+  .rack {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background-color: var(--rack);
+    background-image: radial-gradient(110% 85% at 18% 0%, rgb(255 255 255 / 0.1), transparent 62%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='392' height='392'%3E%3Cg fill='white' fill-opacity='.04'%3E%3Crect x='3' y='3' width='22' height='22' rx='4'/%3E%3Crect x='31' y='3' width='22' height='22' rx='4'/%3E%3Crect x='87' y='3' width='22' height='22' rx='4'/%3E%3Crect x='171' y='3' width='22' height='22' rx='4'/%3E%3Crect x='199' y='3' width='22' height='22' rx='4'/%3E%3Crect x='227' y='3' width='22' height='22' rx='4'/%3E%3Crect x='283' y='3' width='22' height='22' rx='4'/%3E%3Crect x='311' y='3' width='22' height='22' rx='4'/%3E%3Crect x='339' y='3' width='22' height='22' rx='4'/%3E%3Crect x='367' y='3' width='22' height='22' rx='4'/%3E%3Crect x='31' y='31' width='22' height='22' rx='4'/%3E%3Crect x='59' y='31' width='22' height='22' rx='4'/%3E%3Crect x='87' y='31' width='22' height='22' rx='4'/%3E%3Crect x='115' y='31' width='22' height='22' rx='4'/%3E%3Crect x='143' y='31' width='22' height='22' rx='4'/%3E%3Crect x='171' y='31' width='22' height='22' rx='4'/%3E%3Crect x='199' y='31' width='22' height='22' rx='4'/%3E%3Crect x='255' y='31' width='22' height='22' rx='4'/%3E%3Crect x='283' y='31' width='22' height='22' rx='4'/%3E%3Crect x='311' y='31' width='22' height='22' rx='4'/%3E%3Crect x='339' y='31' width='22' height='22' rx='4'/%3E%3Crect x='367' y='31' width='22' height='22' rx='4'/%3E%3Crect x='3' y='59' width='22' height='22' rx='4'/%3E%3Crect x='31' y='59' width='22' height='22' rx='4'/%3E%3Crect x='59' y='59' width='22' height='22' rx='4'/%3E%3Crect x='87' y='59' width='22' height='22' rx='4'/%3E%3Crect x='115' y='59' width='22' height='22' rx='4'/%3E%3Crect x='143' y='59' width='22' height='22' rx='4'/%3E%3Crect x='227' y='59' width='22' height='22' rx='4'/%3E%3Crect x='255' y='59' width='22' height='22' rx='4'/%3E%3Crect x='311' y='59' width='22' height='22' rx='4'/%3E%3Crect x='339' y='59' width='22' height='22' rx='4'/%3E%3Crect x='367' y='59' width='22' height='22' rx='4'/%3E%3Crect x='3' y='87' width='22' height='22' rx='4'/%3E%3Crect x='31' y='87' width='22' height='22' rx='4'/%3E%3Crect x='59' y='87' width='22' height='22' rx='4'/%3E%3Crect x='143' y='87' width='22' height='22' rx='4'/%3E%3Crect x='171' y='87' width='22' height='22' rx='4'/%3E%3Crect x='199' y='87' width='22' height='22' rx='4'/%3E%3Crect x='255' y='87' width='22' height='22' rx='4'/%3E%3Crect x='283' y='87' width='22' height='22' rx='4'/%3E%3Crect x='339' y='87' width='22' height='22' rx='4'/%3E%3Crect x='367' y='87' width='22' height='22' rx='4'/%3E%3Crect x='3' y='115' width='22' height='22' rx='4'/%3E%3Crect x='59' y='115' width='22' height='22' rx='4'/%3E%3Crect x='87' y='115' width='22' height='22' rx='4'/%3E%3Crect x='115' y='115' width='22' height='22' rx='4'/%3E%3Crect x='143' y='115' width='22' height='22' rx='4'/%3E%3Crect x='171' y='115' width='22' height='22' rx='4'/%3E%3Crect x='199' y='115' width='22' height='22' rx='4'/%3E%3Crect x='227' y='115' width='22' height='22' rx='4'/%3E%3Crect x='255' y='115' width='22' height='22' rx='4'/%3E%3Crect x='283' y='115' width='22' height='22' rx='4'/%3E%3Crect x='311' y='115' width='22' height='22' rx='4'/%3E%3Crect x='339' y='115' width='22' height='22' rx='4'/%3E%3Crect x='367' y='115' width='22' height='22' rx='4'/%3E%3Crect x='31' y='143' width='22' height='22' rx='4'/%3E%3Crect x='59' y='143' width='22' height='22' rx='4'/%3E%3Crect x='115' y='143' width='22' height='22' rx='4'/%3E%3Crect x='143' y='143' width='22' height='22' rx='4'/%3E%3Crect x='199' y='143' width='22' height='22' rx='4'/%3E%3Crect x='227' y='143' width='22' height='22' rx='4'/%3E%3Crect x='311' y='143' width='22' height='22' rx='4'/%3E%3Crect x='367' y='143' width='22' height='22' rx='4'/%3E%3Crect x='115' y='171' width='22' height='22' rx='4'/%3E%3Crect x='143' y='171' width='22' height='22' rx='4'/%3E%3Crect x='171' y='171' width='22' height='22' rx='4'/%3E%3Crect x='199' y='171' width='22' height='22' rx='4'/%3E%3Crect x='255' y='171' width='22' height='22' rx='4'/%3E%3Crect x='283' y='171' width='22' height='22' rx='4'/%3E%3Crect x='339' y='171' width='22' height='22' rx='4'/%3E%3Crect x='3' y='199' width='22' height='22' rx='4'/%3E%3Crect x='31' y='199' width='22' height='22' rx='4'/%3E%3Crect x='59' y='199' width='22' height='22' rx='4'/%3E%3Crect x='87' y='199' width='22' height='22' rx='4'/%3E%3Crect x='143' y='199' width='22' height='22' rx='4'/%3E%3Crect x='171' y='199' width='22' height='22' rx='4'/%3E%3Crect x='283' y='199' width='22' height='22' rx='4'/%3E%3Crect x='339' y='199' width='22' height='22' rx='4'/%3E%3Crect x='3' y='227' width='22' height='22' rx='4'/%3E%3Crect x='31' y='227' width='22' height='22' rx='4'/%3E%3Crect x='59' y='227' width='22' height='22' rx='4'/%3E%3Crect x='87' y='227' width='22' height='22' rx='4'/%3E%3Crect x='171' y='227' width='22' height='22' rx='4'/%3E%3Crect x='227' y='227' width='22' height='22' rx='4'/%3E%3Crect x='311' y='227' width='22' height='22' rx='4'/%3E%3Crect x='367' y='227' width='22' height='22' rx='4'/%3E%3Crect x='3' y='255' width='22' height='22' rx='4'/%3E%3Crect x='31' y='255' width='22' height='22' rx='4'/%3E%3Crect x='59' y='255' width='22' height='22' rx='4'/%3E%3Crect x='87' y='255' width='22' height='22' rx='4'/%3E%3Crect x='115' y='255' width='22' height='22' rx='4'/%3E%3Crect x='143' y='255' width='22' height='22' rx='4'/%3E%3Crect x='171' y='255' width='22' height='22' rx='4'/%3E%3Crect x='199' y='255' width='22' height='22' rx='4'/%3E%3Crect x='255' y='255' width='22' height='22' rx='4'/%3E%3Crect x='283' y='255' width='22' height='22' rx='4'/%3E%3Crect x='311' y='255' width='22' height='22' rx='4'/%3E%3Crect x='367' y='255' width='22' height='22' rx='4'/%3E%3Crect x='59' y='283' width='22' height='22' rx='4'/%3E%3Crect x='87' y='283' width='22' height='22' rx='4'/%3E%3Crect x='171' y='283' width='22' height='22' rx='4'/%3E%3Crect x='199' y='283' width='22' height='22' rx='4'/%3E%3Crect x='227' y='283' width='22' height='22' rx='4'/%3E%3Crect x='255' y='283' width='22' height='22' rx='4'/%3E%3Crect x='283' y='283' width='22' height='22' rx='4'/%3E%3Crect x='311' y='283' width='22' height='22' rx='4'/%3E%3Crect x='3' y='311' width='22' height='22' rx='4'/%3E%3Crect x='59' y='311' width='22' height='22' rx='4'/%3E%3Crect x='115' y='311' width='22' height='22' rx='4'/%3E%3Crect x='143' y='311' width='22' height='22' rx='4'/%3E%3Crect x='199' y='311' width='22' height='22' rx='4'/%3E%3Crect x='227' y='311' width='22' height='22' rx='4'/%3E%3Crect x='255' y='311' width='22' height='22' rx='4'/%3E%3Crect x='283' y='311' width='22' height='22' rx='4'/%3E%3Crect x='339' y='311' width='22' height='22' rx='4'/%3E%3Crect x='3' y='339' width='22' height='22' rx='4'/%3E%3Crect x='31' y='339' width='22' height='22' rx='4'/%3E%3Crect x='59' y='339' width='22' height='22' rx='4'/%3E%3Crect x='87' y='339' width='22' height='22' rx='4'/%3E%3Crect x='171' y='339' width='22' height='22' rx='4'/%3E%3Crect x='199' y='339' width='22' height='22' rx='4'/%3E%3Crect x='227' y='339' width='22' height='22' rx='4'/%3E%3Crect x='255' y='339' width='22' height='22' rx='4'/%3E%3Crect x='283' y='339' width='22' height='22' rx='4'/%3E%3Crect x='311' y='339' width='22' height='22' rx='4'/%3E%3Crect x='339' y='339' width='22' height='22' rx='4'/%3E%3Crect x='367' y='339' width='22' height='22' rx='4'/%3E%3Crect x='3' y='367' width='22' height='22' rx='4'/%3E%3Crect x='31' y='367' width='22' height='22' rx='4'/%3E%3Crect x='59' y='367' width='22' height='22' rx='4'/%3E%3Crect x='87' y='367' width='22' height='22' rx='4'/%3E%3Crect x='115' y='367' width='22' height='22' rx='4'/%3E%3Crect x='143' y='367' width='22' height='22' rx='4'/%3E%3Crect x='199' y='367' width='22' height='22' rx='4'/%3E%3Crect x='227' y='367' width='22' height='22' rx='4'/%3E%3Crect x='255' y='367' width='22' height='22' rx='4'/%3E%3Crect x='283' y='367' width='22' height='22' rx='4'/%3E%3Crect x='311' y='367' width='22' height='22' rx='4'/%3E%3Crect x='339' y='367' width='22' height='22' rx='4'/%3E%3Crect x='367' y='367' width='22' height='22' rx='4'/%3E%3C/g%3E%3Cg fill='white' fill-opacity='.085'%3E%3Crect x='59' y='3' width='22' height='22' rx='4'/%3E%3Crect x='115' y='3' width='22' height='22' rx='4'/%3E%3Crect x='143' y='3' width='22' height='22' rx='4'/%3E%3Crect x='255' y='3' width='22' height='22' rx='4'/%3E%3Crect x='227' y='31' width='22' height='22' rx='4'/%3E%3Crect x='199' y='59' width='22' height='22' rx='4'/%3E%3Crect x='87' y='87' width='22' height='22' rx='4'/%3E%3Crect x='115' y='87' width='22' height='22' rx='4'/%3E%3Crect x='227' y='87' width='22' height='22' rx='4'/%3E%3Crect x='311' y='87' width='22' height='22' rx='4'/%3E%3Crect x='31' y='115' width='22' height='22' rx='4'/%3E%3Crect x='3' y='143' width='22' height='22' rx='4'/%3E%3Crect x='87' y='143' width='22' height='22' rx='4'/%3E%3Crect x='171' y='143' width='22' height='22' rx='4'/%3E%3Crect x='255' y='143' width='22' height='22' rx='4'/%3E%3Crect x='339' y='143' width='22' height='22' rx='4'/%3E%3Crect x='3' y='171' width='22' height='22' rx='4'/%3E%3Crect x='59' y='171' width='22' height='22' rx='4'/%3E%3Crect x='227' y='171' width='22' height='22' rx='4'/%3E%3Crect x='311' y='171' width='22' height='22' rx='4'/%3E%3Crect x='367' y='171' width='22' height='22' rx='4'/%3E%3Crect x='115' y='199' width='22' height='22' rx='4'/%3E%3Crect x='199' y='199' width='22' height='22' rx='4'/%3E%3Crect x='227' y='199' width='22' height='22' rx='4'/%3E%3Crect x='255' y='199' width='22' height='22' rx='4'/%3E%3Crect x='311' y='199' width='22' height='22' rx='4'/%3E%3Crect x='367' y='199' width='22' height='22' rx='4'/%3E%3Crect x='143' y='227' width='22' height='22' rx='4'/%3E%3Crect x='255' y='227' width='22' height='22' rx='4'/%3E%3Crect x='283' y='227' width='22' height='22' rx='4'/%3E%3Crect x='227' y='255' width='22' height='22' rx='4'/%3E%3Crect x='339' y='255' width='22' height='22' rx='4'/%3E%3Crect x='3' y='283' width='22' height='22' rx='4'/%3E%3Crect x='31' y='283' width='22' height='22' rx='4'/%3E%3Crect x='115' y='283' width='22' height='22' rx='4'/%3E%3Crect x='143' y='283' width='22' height='22' rx='4'/%3E%3Crect x='339' y='283' width='22' height='22' rx='4'/%3E%3Crect x='367' y='283' width='22' height='22' rx='4'/%3E%3Crect x='31' y='311' width='22' height='22' rx='4'/%3E%3Crect x='87' y='311' width='22' height='22' rx='4'/%3E%3Crect x='171' y='311' width='22' height='22' rx='4'/%3E%3Crect x='311' y='311' width='22' height='22' rx='4'/%3E%3Crect x='367' y='311' width='22' height='22' rx='4'/%3E%3Crect x='115' y='339' width='22' height='22' rx='4'/%3E%3Crect x='143' y='339' width='22' height='22' rx='4'/%3E%3Crect x='171' y='367' width='22' height='22' rx='4'/%3E%3C/g%3E%3Cg fill='%23f5a300'%3E%3Crect x='3' y='31' width='22' height='22' rx='4'/%3E%3Crect x='171' y='59' width='22' height='22' rx='4'/%3E%3Crect x='283' y='59' width='22' height='22' rx='4'/%3E%3Crect x='283' y='143' width='22' height='22' rx='4'/%3E%3Crect x='31' y='171' width='22' height='22' rx='4'/%3E%3Crect x='87' y='171' width='22' height='22' rx='4'/%3E%3Crect x='115' y='227' width='22' height='22' rx='4'/%3E%3Crect x='199' y='227' width='22' height='22' rx='4'/%3E%3Crect x='339' y='227' width='22' height='22' rx='4'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: auto, 392px 392px;
+  }
+  .rack-amber {
+    background-color: var(--amber);
+    background-image: radial-gradient(110% 85% at 18% 0%, rgb(255 255 255 / 0.28), transparent 62%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='392' height='392'%3E%3Cg fill='black' fill-opacity='.045'%3E%3Crect x='3' y='3' width='22' height='22' rx='4'/%3E%3Crect x='31' y='3' width='22' height='22' rx='4'/%3E%3Crect x='87' y='3' width='22' height='22' rx='4'/%3E%3Crect x='171' y='3' width='22' height='22' rx='4'/%3E%3Crect x='199' y='3' width='22' height='22' rx='4'/%3E%3Crect x='227' y='3' width='22' height='22' rx='4'/%3E%3Crect x='283' y='3' width='22' height='22' rx='4'/%3E%3Crect x='311' y='3' width='22' height='22' rx='4'/%3E%3Crect x='339' y='3' width='22' height='22' rx='4'/%3E%3Crect x='367' y='3' width='22' height='22' rx='4'/%3E%3Crect x='31' y='31' width='22' height='22' rx='4'/%3E%3Crect x='59' y='31' width='22' height='22' rx='4'/%3E%3Crect x='87' y='31' width='22' height='22' rx='4'/%3E%3Crect x='115' y='31' width='22' height='22' rx='4'/%3E%3Crect x='143' y='31' width='22' height='22' rx='4'/%3E%3Crect x='171' y='31' width='22' height='22' rx='4'/%3E%3Crect x='199' y='31' width='22' height='22' rx='4'/%3E%3Crect x='255' y='31' width='22' height='22' rx='4'/%3E%3Crect x='283' y='31' width='22' height='22' rx='4'/%3E%3Crect x='311' y='31' width='22' height='22' rx='4'/%3E%3Crect x='339' y='31' width='22' height='22' rx='4'/%3E%3Crect x='367' y='31' width='22' height='22' rx='4'/%3E%3Crect x='3' y='59' width='22' height='22' rx='4'/%3E%3Crect x='31' y='59' width='22' height='22' rx='4'/%3E%3Crect x='59' y='59' width='22' height='22' rx='4'/%3E%3Crect x='87' y='59' width='22' height='22' rx='4'/%3E%3Crect x='115' y='59' width='22' height='22' rx='4'/%3E%3Crect x='143' y='59' width='22' height='22' rx='4'/%3E%3Crect x='227' y='59' width='22' height='22' rx='4'/%3E%3Crect x='255' y='59' width='22' height='22' rx='4'/%3E%3Crect x='311' y='59' width='22' height='22' rx='4'/%3E%3Crect x='339' y='59' width='22' height='22' rx='4'/%3E%3Crect x='367' y='59' width='22' height='22' rx='4'/%3E%3Crect x='3' y='87' width='22' height='22' rx='4'/%3E%3Crect x='31' y='87' width='22' height='22' rx='4'/%3E%3Crect x='59' y='87' width='22' height='22' rx='4'/%3E%3Crect x='143' y='87' width='22' height='22' rx='4'/%3E%3Crect x='171' y='87' width='22' height='22' rx='4'/%3E%3Crect x='199' y='87' width='22' height='22' rx='4'/%3E%3Crect x='255' y='87' width='22' height='22' rx='4'/%3E%3Crect x='283' y='87' width='22' height='22' rx='4'/%3E%3Crect x='339' y='87' width='22' height='22' rx='4'/%3E%3Crect x='367' y='87' width='22' height='22' rx='4'/%3E%3Crect x='3' y='115' width='22' height='22' rx='4'/%3E%3Crect x='59' y='115' width='22' height='22' rx='4'/%3E%3Crect x='87' y='115' width='22' height='22' rx='4'/%3E%3Crect x='115' y='115' width='22' height='22' rx='4'/%3E%3Crect x='143' y='115' width='22' height='22' rx='4'/%3E%3Crect x='171' y='115' width='22' height='22' rx='4'/%3E%3Crect x='199' y='115' width='22' height='22' rx='4'/%3E%3Crect x='227' y='115' width='22' height='22' rx='4'/%3E%3Crect x='255' y='115' width='22' height='22' rx='4'/%3E%3Crect x='283' y='115' width='22' height='22' rx='4'/%3E%3Crect x='311' y='115' width='22' height='22' rx='4'/%3E%3Crect x='339' y='115' width='22' height='22' rx='4'/%3E%3Crect x='367' y='115' width='22' height='22' rx='4'/%3E%3Crect x='31' y='143' width='22' height='22' rx='4'/%3E%3Crect x='59' y='143' width='22' height='22' rx='4'/%3E%3Crect x='115' y='143' width='22' height='22' rx='4'/%3E%3Crect x='143' y='143' width='22' height='22' rx='4'/%3E%3Crect x='199' y='143' width='22' height='22' rx='4'/%3E%3Crect x='227' y='143' width='22' height='22' rx='4'/%3E%3Crect x='311' y='143' width='22' height='22' rx='4'/%3E%3Crect x='367' y='143' width='22' height='22' rx='4'/%3E%3Crect x='115' y='171' width='22' height='22' rx='4'/%3E%3Crect x='143' y='171' width='22' height='22' rx='4'/%3E%3Crect x='171' y='171' width='22' height='22' rx='4'/%3E%3Crect x='199' y='171' width='22' height='22' rx='4'/%3E%3Crect x='255' y='171' width='22' height='22' rx='4'/%3E%3Crect x='283' y='171' width='22' height='22' rx='4'/%3E%3Crect x='339' y='171' width='22' height='22' rx='4'/%3E%3Crect x='3' y='199' width='22' height='22' rx='4'/%3E%3Crect x='31' y='199' width='22' height='22' rx='4'/%3E%3Crect x='59' y='199' width='22' height='22' rx='4'/%3E%3Crect x='87' y='199' width='22' height='22' rx='4'/%3E%3Crect x='143' y='199' width='22' height='22' rx='4'/%3E%3Crect x='171' y='199' width='22' height='22' rx='4'/%3E%3Crect x='283' y='199' width='22' height='22' rx='4'/%3E%3Crect x='339' y='199' width='22' height='22' rx='4'/%3E%3Crect x='3' y='227' width='22' height='22' rx='4'/%3E%3Crect x='31' y='227' width='22' height='22' rx='4'/%3E%3Crect x='59' y='227' width='22' height='22' rx='4'/%3E%3Crect x='87' y='227' width='22' height='22' rx='4'/%3E%3Crect x='171' y='227' width='22' height='22' rx='4'/%3E%3Crect x='227' y='227' width='22' height='22' rx='4'/%3E%3Crect x='311' y='227' width='22' height='22' rx='4'/%3E%3Crect x='367' y='227' width='22' height='22' rx='4'/%3E%3Crect x='3' y='255' width='22' height='22' rx='4'/%3E%3Crect x='31' y='255' width='22' height='22' rx='4'/%3E%3Crect x='59' y='255' width='22' height='22' rx='4'/%3E%3Crect x='87' y='255' width='22' height='22' rx='4'/%3E%3Crect x='115' y='255' width='22' height='22' rx='4'/%3E%3Crect x='143' y='255' width='22' height='22' rx='4'/%3E%3Crect x='171' y='255' width='22' height='22' rx='4'/%3E%3Crect x='199' y='255' width='22' height='22' rx='4'/%3E%3Crect x='255' y='255' width='22' height='22' rx='4'/%3E%3Crect x='283' y='255' width='22' height='22' rx='4'/%3E%3Crect x='311' y='255' width='22' height='22' rx='4'/%3E%3Crect x='367' y='255' width='22' height='22' rx='4'/%3E%3Crect x='59' y='283' width='22' height='22' rx='4'/%3E%3Crect x='87' y='283' width='22' height='22' rx='4'/%3E%3Crect x='171' y='283' width='22' height='22' rx='4'/%3E%3Crect x='199' y='283' width='22' height='22' rx='4'/%3E%3Crect x='227' y='283' width='22' height='22' rx='4'/%3E%3Crect x='255' y='283' width='22' height='22' rx='4'/%3E%3Crect x='283' y='283' width='22' height='22' rx='4'/%3E%3Crect x='311' y='283' width='22' height='22' rx='4'/%3E%3Crect x='3' y='311' width='22' height='22' rx='4'/%3E%3Crect x='59' y='311' width='22' height='22' rx='4'/%3E%3Crect x='115' y='311' width='22' height='22' rx='4'/%3E%3Crect x='143' y='311' width='22' height='22' rx='4'/%3E%3Crect x='199' y='311' width='22' height='22' rx='4'/%3E%3Crect x='227' y='311' width='22' height='22' rx='4'/%3E%3Crect x='255' y='311' width='22' height='22' rx='4'/%3E%3Crect x='283' y='311' width='22' height='22' rx='4'/%3E%3Crect x='339' y='311' width='22' height='22' rx='4'/%3E%3Crect x='3' y='339' width='22' height='22' rx='4'/%3E%3Crect x='31' y='339' width='22' height='22' rx='4'/%3E%3Crect x='59' y='339' width='22' height='22' rx='4'/%3E%3Crect x='87' y='339' width='22' height='22' rx='4'/%3E%3Crect x='171' y='339' width='22' height='22' rx='4'/%3E%3Crect x='199' y='339' width='22' height='22' rx='4'/%3E%3Crect x='227' y='339' width='22' height='22' rx='4'/%3E%3Crect x='255' y='339' width='22' height='22' rx='4'/%3E%3Crect x='283' y='339' width='22' height='22' rx='4'/%3E%3Crect x='311' y='339' width='22' height='22' rx='4'/%3E%3Crect x='339' y='339' width='22' height='22' rx='4'/%3E%3Crect x='367' y='339' width='22' height='22' rx='4'/%3E%3Crect x='3' y='367' width='22' height='22' rx='4'/%3E%3Crect x='31' y='367' width='22' height='22' rx='4'/%3E%3Crect x='59' y='367' width='22' height='22' rx='4'/%3E%3Crect x='87' y='367' width='22' height='22' rx='4'/%3E%3Crect x='115' y='367' width='22' height='22' rx='4'/%3E%3Crect x='143' y='367' width='22' height='22' rx='4'/%3E%3Crect x='199' y='367' width='22' height='22' rx='4'/%3E%3Crect x='227' y='367' width='22' height='22' rx='4'/%3E%3Crect x='255' y='367' width='22' height='22' rx='4'/%3E%3Crect x='283' y='367' width='22' height='22' rx='4'/%3E%3Crect x='311' y='367' width='22' height='22' rx='4'/%3E%3Crect x='339' y='367' width='22' height='22' rx='4'/%3E%3Crect x='367' y='367' width='22' height='22' rx='4'/%3E%3C/g%3E%3Cg fill='black' fill-opacity='.1'%3E%3Crect x='59' y='3' width='22' height='22' rx='4'/%3E%3Crect x='115' y='3' width='22' height='22' rx='4'/%3E%3Crect x='143' y='3' width='22' height='22' rx='4'/%3E%3Crect x='255' y='3' width='22' height='22' rx='4'/%3E%3Crect x='227' y='31' width='22' height='22' rx='4'/%3E%3Crect x='199' y='59' width='22' height='22' rx='4'/%3E%3Crect x='87' y='87' width='22' height='22' rx='4'/%3E%3Crect x='115' y='87' width='22' height='22' rx='4'/%3E%3Crect x='227' y='87' width='22' height='22' rx='4'/%3E%3Crect x='311' y='87' width='22' height='22' rx='4'/%3E%3Crect x='31' y='115' width='22' height='22' rx='4'/%3E%3Crect x='3' y='143' width='22' height='22' rx='4'/%3E%3Crect x='87' y='143' width='22' height='22' rx='4'/%3E%3Crect x='171' y='143' width='22' height='22' rx='4'/%3E%3Crect x='255' y='143' width='22' height='22' rx='4'/%3E%3Crect x='339' y='143' width='22' height='22' rx='4'/%3E%3Crect x='3' y='171' width='22' height='22' rx='4'/%3E%3Crect x='59' y='171' width='22' height='22' rx='4'/%3E%3Crect x='227' y='171' width='22' height='22' rx='4'/%3E%3Crect x='311' y='171' width='22' height='22' rx='4'/%3E%3Crect x='367' y='171' width='22' height='22' rx='4'/%3E%3Crect x='115' y='199' width='22' height='22' rx='4'/%3E%3Crect x='199' y='199' width='22' height='22' rx='4'/%3E%3Crect x='227' y='199' width='22' height='22' rx='4'/%3E%3Crect x='255' y='199' width='22' height='22' rx='4'/%3E%3Crect x='311' y='199' width='22' height='22' rx='4'/%3E%3Crect x='367' y='199' width='22' height='22' rx='4'/%3E%3Crect x='143' y='227' width='22' height='22' rx='4'/%3E%3Crect x='255' y='227' width='22' height='22' rx='4'/%3E%3Crect x='283' y='227' width='22' height='22' rx='4'/%3E%3Crect x='227' y='255' width='22' height='22' rx='4'/%3E%3Crect x='339' y='255' width='22' height='22' rx='4'/%3E%3Crect x='3' y='283' width='22' height='22' rx='4'/%3E%3Crect x='31' y='283' width='22' height='22' rx='4'/%3E%3Crect x='115' y='283' width='22' height='22' rx='4'/%3E%3Crect x='143' y='283' width='22' height='22' rx='4'/%3E%3Crect x='339' y='283' width='22' height='22' rx='4'/%3E%3Crect x='367' y='283' width='22' height='22' rx='4'/%3E%3Crect x='31' y='311' width='22' height='22' rx='4'/%3E%3Crect x='87' y='311' width='22' height='22' rx='4'/%3E%3Crect x='171' y='311' width='22' height='22' rx='4'/%3E%3Crect x='311' y='311' width='22' height='22' rx='4'/%3E%3Crect x='367' y='311' width='22' height='22' rx='4'/%3E%3Crect x='115' y='339' width='22' height='22' rx='4'/%3E%3Crect x='143' y='339' width='22' height='22' rx='4'/%3E%3Crect x='171' y='367' width='22' height='22' rx='4'/%3E%3C/g%3E%3Cg fill='%23121213' fill-opacity='.88'%3E%3Crect x='3' y='31' width='22' height='22' rx='4'/%3E%3Crect x='171' y='59' width='22' height='22' rx='4'/%3E%3Crect x='283' y='59' width='22' height='22' rx='4'/%3E%3Crect x='283' y='143' width='22' height='22' rx='4'/%3E%3Crect x='31' y='171' width='22' height='22' rx='4'/%3E%3Crect x='87' y='171' width='22' height='22' rx='4'/%3E%3Crect x='115' y='227' width='22' height='22' rx='4'/%3E%3Crect x='199' y='227' width='22' height='22' rx='4'/%3E%3Crect x='339' y='227' width='22' height='22' rx='4'/%3E%3C/g%3E%3C/svg%3E");
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body :is(header:has(nav), footer:has(nav), nav, [data-slot="sidebar"], [data-slot="sidebar-gap"], [data-slot="sidebar-container"], [data-slot="sidebar-trigger"], [data-slot="toast"], a[href="#main"]) {
+    display: none !important;
+  }
+  body :is(header:has([data-slot="sidebar-trigger"]), [data-slot="button"]:not(a), [data-slot="accordion-trigger"] svg) {
+    display: none !important;
+  }
+  body,
+  body :is(main, #main) {
+    background: #fff !important;
+  }
+  @layer base {
+    [data-slot="accordion-panel"][data-slot] {
+      display: block !important;
+      height: auto !important;
+      content-visibility: visible !important;
+    }
+  }
+  body :is(main, #main, [data-slot="sidebar-wrapper"], [data-slot="table-container"], [class*="overflow-"], [class*="h-svh"], [class*="h-dvh"]) {
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  body [class*="sticky"] {
+    position: static !important;
+  }
+  table {
+    width: 100% !important;
+    white-space: normal !important;
+  }
+  :is(td, th) {
+    white-space: normal !important;
+    overflow-wrap: break-word !important;
+  }
+  .rack {
+    background: none !important;
+    padding: 0 !important;
+  }
+  .rack * {
+    box-shadow: none !important;
+  }
+  :is(tr, li, figure, pre, [data-slot="accordion-item"], main [class*="rounded-"]:not(.rack)) {
+    break-inside: avoid;
+  }
+  :is(h1, h2, h3, :has(> :is(h1, h2, h3):last-child)) {
+    break-after: avoid;
+  }
+}
+@page {
+  margin: 14mm;
+}

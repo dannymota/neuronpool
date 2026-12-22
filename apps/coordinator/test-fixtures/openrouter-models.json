@@ -1,0 +1,73 @@
+{
+  "data": [
+    {
+      "id": "meta-llama/llama-3.1-8b-instruct",
+      "name": "Meta: Llama 3.1 8B Instruct",
+      "pricing": { "prompt": "0.00000002", "completion": "0.00000003" }
+    },
+    {
+      "id": "together/llama-3.1-8b-instruct",
+      "name": "Llama 3.1 8B Instruct (Together)",
+      "pricing": { "prompt": "0.00000004", "completion": "0.00000005" }
+    },
+    {
+      "id": "groq/llama-3.1-8b-instruct",
+      "name": "Llama 3.1 8B Instruct (Groq)",
+      "pricing": { "prompt": "0.00000006", "completion": "0.00000007" }
+    },
+    {
+      "id": "openai/gpt-oss-20b",
+      "name": "GPT-OSS 20B",
+      "pricing": { "prompt": "0.00000003", "completion": "0.00000014" }
+    },
+    {
+      "id": "fireworks/gpt-oss-20b",
+      "name": "GPT-OSS 20B (Fireworks)",
+      "pricing": { "prompt": "0.00000005", "completion": "0.00000016" }
+    },
+    {
+      "id": "qwen/qwen-2.5-7b-instruct",
+      "name": "Qwen2.5 7B Instruct",
+      "pricing": { "prompt": "0.00000004", "completion": "0.00000006" }
+    },
+    {
+      "id": "google/gemma-3-12b-it",
+      "name": "Gemma 3 12B IT",
+      "pricing": { "prompt": "0.00000008", "completion": "0.00000012" }
+    },
+    {
+      "id": "meta-llama/llama-3.2-1b-instruct",
+      "name": "Llama 3.2 1B Instruct",
+      "pricing": { "prompt": "0.00000001", "completion": "0.00000002" }
+    },
+    {
+      "id": "qwen/qwen3-30b-a3b",
+      "name": "Qwen3 30B A3B",
+      "pricing": { "prompt": "0.00000012", "completion": "0.00000018" }
+    },
+    {
+      "id": "nomic/nomic-embed-text",
+      "name": "Nomic Embed Text",
+      "pricing": { "prompt": "0.00000001", "completion": "0" }
+    },
+    {
+      "id": "meta-llama/llama-3.1-8b-instruct:free",
+      "name": "Llama 3.1 8B Instruct (free)",
+      "pricing": { "prompt": "0", "completion": "0" }
+    },
+    {
+      "id": "openai/gpt-4o",
+      "name": "OpenAI: GPT-4o",
+      "pricing": { "prompt": "0.0000025", "completion": "0.00001" }
+    },
+    {
+      "id": "broken/no-pricing",
+      "name": "Broken listing"
+    },
+    {
+      "id": "broken/bad-price",
+      "name": "Bad price",
+      "pricing": { "prompt": "not-a-number", "completion": "-1" }
+    }
+  ]
+}

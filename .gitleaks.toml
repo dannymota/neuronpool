@@ -1,0 +1,20 @@
+title = "neuronpool"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up NVIDIA attestation tokens used by coordinator tests"
+paths = [
+  '''apps/coordinator/src/hosts/attest/fixtures/nvidia-(valid|expired)\.json''',
+]
+
+[[allowlists]]
+description = "Names of the files a computer keeps its keys in"
+regexTarget = "line"
+regexes = ['''"(sign|seal)\.(ed25519|x25519)\.key"''']
+
+[[allowlists]]
+description = "Example requests in the docs, with the start of a key"
+regexTarget = "match"
+regexes = ['''Authorization: Bearer sk-neuronpool-"''']

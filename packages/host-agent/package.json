@@ -1,0 +1,30 @@
+{
+  "name": "@neuronpool/host-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Danny Mota",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dannymota/neuronpool.git",
+    "directory": "packages/host-agent"
+  },
+  "bin": {
+    "neuronpool": "./bin/neuronpool.mjs",
+    "sharepool": "./bin/neuronpool.mjs"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "test": "vitest run --config ../../vitest.config.ts src",
+    "build:shim": "make -C macos",
+    "codesign": "bash macos/codesign.sh",
+    "notarize": "bash macos/notarize.sh"
+  },
+  "dependencies": {
+    "@neuronpool/shared": "*",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0"
+  }
+}

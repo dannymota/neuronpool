@@ -1,0 +1,17 @@
+{
+  "name": "@neuronpool/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "author": "Danny Mota",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dannymota/neuronpool.git",
+    "directory": "packages/shared"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

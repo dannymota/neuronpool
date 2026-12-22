@@ -1,0 +1,16 @@
+NeuronPool is starting as {{ include "neuronpool.fullname" . }}.
+
+1. Wait until it is ready:
+   kubectl --namespace {{ .Release.Namespace }} rollout status deploy/{{ include "neuronpool.fullname" . }}
+
+2. Open it:
+{{- if .Values.ingress.enabled }}
+   {{ .Values.config.appUrl }}
+{{- else }}
+   kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "neuronpool.fullname" . }} 8787:{{ .Values.service.port }}
+   http://localhost:8787
+{{- end }}
+{{- if not .Values.persistence.enabled }}
+
+Storage is off, so every restart starts empty. Set persistence.enabled=true to keep your data.
+{{- end }}

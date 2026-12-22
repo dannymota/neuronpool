@@ -1,0 +1,13 @@
+{
+  "ek_cert": "np-fixture-ek:infineon:MIIB",
+  "ak_pub": "np-fixture-ak-pub",
+  "quote": "np-fixture-quote",
+  "nonce": "challenge-hw-1",
+  "pcrs": {
+    "0": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "2": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "4": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "7": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "sig": "bf12a756077490f5cf3b96392682e3be9ae8bd2040f739b832f9954d9e9792e9"
+}

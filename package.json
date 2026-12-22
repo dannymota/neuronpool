@@ -1,0 +1,53 @@
+{
+  "name": "neuronpool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pool your compute. Run open models on hardware you already own and get paid for it.",
+  "license": "MIT",
+  "author": "Danny Mota",
+  "homepage": "https://neuronpool.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dannymota/neuronpool.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dannymota/neuronpool/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "wrangler dev --local",
+    "test": "vitest run",
+    "typecheck": "node scripts/check.mjs types",
+    "check": "node scripts/check.mjs",
+    "e2e": "node --import ./packages/redteam/src/md-register.mjs --import tsx scripts/testing/e2e.ts",
+    "redteam": "node --import ./packages/redteam/src/md-register.mjs --import tsx packages/redteam/src/cli.ts",
+    "create-coordinator": "tsx packages/create-coordinator/src/cli.ts",
+    "neuronpool": "tsx packages/host-agent/src/cli.ts",
+    "types": "wrangler types --strict-vars=false",
+    "deploy": "./scripts/deploy.sh"
+  },
+  "dependencies": {
+    "@neuronpool/shared": "*",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "hono": "^4.9.6"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "@types/node": "^24.3.0",
+    "miniflare": "5.20260820.0-alpha",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.125.0"
+  }
+}

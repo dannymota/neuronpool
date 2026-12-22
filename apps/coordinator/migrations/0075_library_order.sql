@@ -1,0 +1,2 @@
+ALTER TABLE hosts ADD COLUMN library_run INTEGER;
+ALTER TABLE hosts ADD COLUMN library_seq INTEGER;

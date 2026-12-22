@@ -1,0 +1,90 @@
+image:
+  repository: neuronpool
+  tag: latest
+  # Empty means Always for the tag latest and IfNotPresent for any other.
+  pullPolicy: ""
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Set to true to keep the server from calling Stripe, OpenRouter, Hugging Face and Rekor.
+# People then can't search for models on the Models page.
+airGapped: false
+
+config:
+  appName: NeuronPool
+  # The address people use, such as https://pool.example.com
+  appUrl: http://localhost:8787
+  poolLimits: "off"
+  stripeMode: test
+  payoutFeeBps: "0"
+
+# Any setting from the self-hosting guide, such as COORDINATOR_SIGNING_KEY, STRIPE_SECRET_KEY,
+# RESEND_API_KEY, NOTIFY_FROM or OPS_KEY.
+# Pass them with --set secrets.NAME=value or name a Secret you created in existingSecret.
+secrets: {}
+existingSecret: ""
+
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 5Gi
+  storageClass: ""
+  existingClaim: ""
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8787
+
+ingress:
+  enabled: false
+  className: ""
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: 100m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "1800"
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+  hosts:
+    - host: pool.example.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources: {}
+
+livenessProbe:
+  tcpSocket:
+    port: http
+  initialDelaySeconds: 30
+  periodSeconds: 30
+  timeoutSeconds: 5
+  failureThreshold: 5
+readinessProbe:
+  tcpSocket:
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 5
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext:
+  fsGroup: 1000
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}

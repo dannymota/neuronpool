@@ -1,0 +1,23 @@
+{
+  "repo": "ggml-org/llama.cpp",
+  "gguf_url": "https://huggingface.co/ggml-org/models/resolve/main/tinyllamas/stories15M-q4_0.gguf",
+  "notes": "ggml-org ships GPU/CPU binaries on bNNNNN prereleases, not /releases/latest (currently v0.3.0, no assets). Linux NVIDIA has no official CUDA tarball — Vulkan is the published GPU build.",
+  "rules": [
+    { "os": "linux", "arch": "x64", "vendor": "nvidia", "prefer": ["cuda", "vulkan", "cpu"] },
+    { "os": "linux", "arch": "x64", "vendor": "amd", "prefer": ["rocm", "vulkan", "cpu"] },
+    { "os": "linux", "arch": "x64", "vendor": "intel", "prefer": ["vulkan", "sycl", "cpu"] },
+    { "os": "linux", "arch": "x64", "vendor": "none", "prefer": ["cpu"] },
+    { "os": "linux", "arch": "arm64", "vendor": "nvidia", "prefer": ["cuda", "vulkan", "cpu"] },
+    { "os": "linux", "arch": "arm64", "vendor": "none", "prefer": ["cpu"] },
+    { "os": "win32", "arch": "x64", "vendor": "nvidia", "prefer": ["cuda", "vulkan", "cpu"] },
+    { "os": "win32", "arch": "x64", "vendor": "amd", "prefer": ["vulkan", "rocm", "cpu"] },
+    { "os": "win32", "arch": "x64", "vendor": "intel", "prefer": ["vulkan", "cpu"] },
+    { "os": "win32", "arch": "x64", "vendor": "none", "prefer": ["cpu"] },
+    { "os": "win32", "arch": "arm64", "vendor": "nvidia", "prefer": ["cuda", "cpu"] },
+    { "os": "win32", "arch": "arm64", "vendor": "none", "prefer": ["cpu"] },
+    { "os": "darwin", "arch": "arm64", "vendor": "apple", "prefer": ["metal"] },
+    { "os": "darwin", "arch": "x64", "vendor": "apple", "prefer": ["metal"] },
+    { "os": "darwin", "arch": "arm64", "vendor": "none", "prefer": ["metal"] },
+    { "os": "darwin", "arch": "x64", "vendor": "none", "prefer": ["metal"] }
+  ]
+}

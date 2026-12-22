@@ -1,0 +1,27 @@
+/**
+ * Red-team Vitest regression generated from a minimised finding (T91.3).
+ *
+ * Place the rendered file at `packages/redteam/src/regressions/<hash>.test.ts`.
+ * The test FAILs while the break is still reproducible so CI stays red until
+ * the coordinator/host is patched.
+ */
+import { describe, expect, it } from "vitest";
+import { createHarness } from "../harness";
+import { SCENARIOS } from "../scenarios";
+import type { Mutation } from "../types";
+
+const scenarioName = "{{scenario}}";
+const seed = {{seed}};
+const mutation = {{mutationJson}} as Mutation;
+const hash = "{{hash}}";
+
+describe(`redteam regression ${scenarioName} ${hash}`, () => {
+  it("no longer reproduces: {{detail}}", async () => {
+    const scenario = SCENARIOS.find((s) => s.name === scenarioName);
+    expect(scenario, `unknown scenario ${scenarioName}`).toBeTruthy();
+    const ctx = await createHarness({ seed, rateLimits: scenario!.rateLimits });
+    await scenario!.setup(ctx);
+    const outcome = await scenario!.attack(ctx, mutation);
+    expect(outcome.broke, outcome.detail).toBe(false);
+  });
+});

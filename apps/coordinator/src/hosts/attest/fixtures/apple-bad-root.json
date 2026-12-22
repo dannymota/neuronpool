@@ -1,0 +1,24 @@
+{
+  "format": "neuronpool-apple-attest-v1",
+  "nonce": "challenge-hw-1",
+  "pubkey": "np-fixture-se-p256-pubkey",
+  "device_id": "fixture-udid",
+  "expires_at": 2000000000000,
+  "chain": [
+    {
+      "subject": "NeuronPool SE Leaf",
+      "issuer": "Evil CA",
+      "spki": "np-fixture-se-p256-pubkey"
+    },
+    {
+      "subject": "Evil CA",
+      "issuer": "Evil Root",
+      "spki": "np-fixture-evil-ca"
+    },
+    {
+      "subject": "Evil Root",
+      "issuer": "Evil Root",
+      "spki": "np-fixture-evil-root"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+name: Something Is Broken
+description: Tell us what went wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Open Pools
+        2. Choose Invite
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - neuronpool.org
+        - My own copy
+        - The program on my computer
+        - An app connected with a key
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer and browser
+      placeholder: MacBook Pro M3, macOS 26, Chrome
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error messages
+      description: Remove keys, tokens and email addresses first.
+      render: text

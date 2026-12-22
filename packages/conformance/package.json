@@ -1,0 +1,23 @@
+{
+  "name": "@neuronpool/conformance",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "author": "Danny Mota",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dannymota/neuronpool.git",
+    "directory": "packages/conformance"
+  },
+  "bin": {
+    "neuronpool-conformance": "./src/cli.ts"
+  },
+  "scripts": {
+    "start": "tsx src/cli.ts",
+    "test": "vitest run --config ../../vitest.config.ts src"
+  },
+  "dependencies": {
+    "@neuronpool/shared": "*"
+  }
+}

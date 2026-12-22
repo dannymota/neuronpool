@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>This Computer | NeuronPool</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="./icon.svg" alt="" width="40" height="40">
+        <div>
+          <h1>This Computer</h1>
+          <p id="status" role="status">Connecting</p>
+        </div>
+        <button type="button" id="toggle" hidden>Pause</button>
+      </header>
+
+      <div id="details" hidden>
+        <section aria-labelledby="today-title">
+          <h2 id="today-title">Today</h2>
+          <dl class="figures">
+            <div><dt>Answers</dt><dd id="today"></dd></div>
+            <div><dt>Earned</dt><dd id="earned"></dd></div>
+            <div><dt>Answering now</dt><dd id="running"></dd></div>
+          </dl>
+          <p id="model" class="soft"></p>
+        </section>
+
+        <section aria-labelledby="pool-title">
+          <h2 id="pool-title">Pool</h2>
+          <p id="no-pool">Open your pool on the website and add this computer.</p>
+          <div id="pool" class="panel" hidden>
+            <p><strong id="pool-name"></strong></p>
+            <p id="pool-about" class="soft"></p>
+            <ul id="pool-computers"></ul>
+            <button type="button" id="copy" class="quiet">Copy invite link</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="hours-title">
+          <h2 id="hours-title">Sharing Schedule</h2>
+          <form id="hours" class="panel">
+            <label for="windows">Hours</label>
+            <textarea id="windows" rows="3" aria-describedby="windows-help" placeholder="mon-fri 22:00-08:00"></textarea>
+            <p id="windows-help" class="soft">One per line. Empty shares all day.</p>
+            <label for="idle">Share after idle for</label>
+            <select id="idle">
+              <option value="0">No wait</option>
+              <option value="5">5 minutes</option>
+              <option value="15">15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+            </select>
+            <label class="check"><input id="autostart" type="checkbox"> Start at sign-in</label>
+            <button type="submit">Save</button>
+            <p id="saved" role="status"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
