@@ -29,7 +29,7 @@ function run({ name, command, args, loud }) {
   });
 }
 
-const stages = process.argv[2] === "types" ? [types] : [[...types, build, install, notices], [tests]];
+const stages = process.argv[2] === "types" ? [types] : [[build], [...types, install, notices], [tests]];
 for (const stage of stages) {
   const failed = (await Promise.all(stage.map(run))).filter((result) => result.code !== 0);
   for (const { name, code, output } of failed) console.error(`${output}\nFailed: ${name} (${code})`);
