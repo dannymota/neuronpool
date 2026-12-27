@@ -31,8 +31,10 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - name: Install dependencies
-        run: npm ci
+      - name: Install dependencies and build web assets
+        run: |
+          npm ci
+          npm run build -w @neuronpool/web
       - name: Run 9 adversarial attack simulations
         run: npm run redteam
 
