@@ -56,10 +56,11 @@ To run it on your own Cloudflare account instead:
 
 ```bash
 npm install
-```
-
-```bash
-npm run create-coordinator -- ./my-pool --account YOUR_ACCOUNT_ID --region enam --domain pool.example.com --deploy
+npm run create-coordinator -- ./my-pool \
+  --account YOUR_ACCOUNT_ID \
+  --region enam \
+  --domain pool.example.com \
+  --deploy
 ```
 
 The [self-hosting guide](apps/coordinator/content/self-hosting.md) covers HTTPS, Kubernetes, every setting, backups and updates.
@@ -98,13 +99,7 @@ You need Node.js 22 or newer.
 
 ```bash
 npm install
-```
-
-```bash
 npm run setup
-```
-
-```bash
 npm run dev
 ```
 
