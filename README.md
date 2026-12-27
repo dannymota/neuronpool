@@ -6,9 +6,7 @@ Run models on hardware you already own and get paid for it. One gaming PC or rec
 
 ## Hosted Version
 
-Use the hosted service at [neuronpool.org](https://neuronpool.org).
-
-Pools are free, with a daily limit. The [Pricing](https://neuronpool.org/pricing) page lists the limits and fees.
+The hosted site lives at [neuronpool.org](https://neuronpool.org). Public pools and prebuilt GitHub binary releases are still in early preview. To try NeuronPool today, use the Docker self-hosting flow or run the local test and red-team suites below.
 
 ## Why Use It
 
@@ -110,10 +108,11 @@ npm run setup
 npm run dev
 ```
 
-Open http://127.0.0.1:8787. Before you send a change, run:
+Open http://127.0.0.1:8787. Before you send a change, run the full check suite and the 9 adversarial attack simulations:
 
 ```bash
 npm run check
+npm run redteam
 ```
 
 ## Contributing
